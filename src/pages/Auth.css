@@ -93,6 +93,23 @@
   letter-spacing: 0.5px;
 }
 
+/* Error message */
+.auth-error {
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+:root.dark .auth-error {
+  color: #fca5a5;
+  background: rgba(185, 28, 28, 0.15);
+  border-color: rgba(185, 28, 28, 0.3);
+}
+
 /* Form */
 .input-group {
   margin-bottom: 16px;
@@ -186,8 +203,13 @@
   transition: background 0.15s;
 }
 
-.auth-submit:hover {
+.auth-submit:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 85%, #000);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Footer link */

@@ -5,10 +5,35 @@ import './Auth.css'
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // TODO: handle login
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch('/api/v1/email-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ email, password }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'Invalid email or password')
+        return
+      }
+      localStorage.setItem('token', data.token)
+      window.location.href = 'https://dash.what4dinner.today/'
+    } catch {
+      setError('Unable to connect. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleGoogleLogin = () => {
+    window.location.href = '/api/oauth2/authorization/google'
   }
 
   return (
@@ -18,7 +43,7 @@ export default function Login() {
         <h1>Welcome back</h1>
         <p className="auth-subtitle">Sign in to your account</p>
 
-        <button type="button" className="google-btn">
+        <button type="button" className="google-btn" onClick={handleGoogleLogin}>
           <svg className="google-icon" viewBox="0 0 24 24" width="20" height="20">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
             <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -31,6 +56,8 @@ export default function Login() {
         <div className="auth-divider">
           <span>or</span>
         </div>
+
+        {error && <div className="auth-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="input-group">
@@ -63,7 +90,9 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="auth-submit">Sign in</button>
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? 'Signing in...' : 'Sign in'}
+          </button>
         </form>
 
         <p className="auth-footer">
